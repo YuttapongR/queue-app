@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="styles.css">
+    <title>ระบบจองคิว</title>
+</head>
+
+<body>
+<main>
+    <h1>จองคิว</h1>
+
+<form>
+    <label for="customer-name">ชื่อ</label>
+    <input id="customer-name" name="customerName" type="text" required>
+
+    <label for="booking-date">วันที่</label>
+    <input id="booking-date" name="bookingDate" type="date" required>
+
+    <label for="booking-time">เวลา</label>
+    <input id="booking-time" name="bookingTime" type="time" required>
+
+    <button type="submit">จองคิว</button>
+</form>
+
+<h2>ช่วงเวลาที่เปิดให้จอง</h2>
+
+<table>
+    <thead>
+        <tr>
+            <th>เวลา</th>
+            <th>สถานะ</th>
+            <th>การกระทำ</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>09:00</td>
+            <td>ว่าง</td>
+            <td><button type="button">เลือกเวลานี้</button></td>
+        </tr>
+        <tr>
+            <td>10:00</td>
+            <td>ไม่ว่าง</td>
+            <td>—</td>
+        </tr>
+        <tr>
+            <td>11:00</td>
+            <td>ว่าง</td>
+            <td><button type="button">เลือกเวลานี้</button></td>
+        </tr>
+        <tr>
+            <td>12:00</td>
+            <td>ไม่ว่าง</td>
+            <td>-</td>
+
+            
+        </tr>
+        
+    </tbody>
+</table>
+    <section>
+    <h2>ช่วงเวลาว่างเพิ่มเติม</h2>
+    <ul class="slot-list">
+        <li class="slot-item">
+            <span>13:00 — ว่าง</span>
+            <button type="button">เลือก 13:00</button>
+        </li>
+        <li class="slot-item">
+            <span>14:00 — ว่าง</span>
+            <button type="button">เลือก 14:00</button>
+        </li>
+    </ul>
+</section>
+</main>
+</body>
+</html>
