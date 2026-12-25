@@ -27,10 +27,9 @@ users (มี role), slots, bookings
 ## โครงสร้างโปรเจกต์
 ```
 queue-app/
-  frontend-basic/   HTML, CSS, TypeScript
   frontend-react/   React + TypeScript
   backend-python/   FastAPI
-  backend-java/     Spring Boot
+  compose.yaml      Docker Compose
 ```
 
 ## ระดับความลึก (เป้าหมาย: สมัครงาน junior ได้)

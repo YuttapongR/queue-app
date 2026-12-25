@@ -1,54 +1,70 @@
 # ระบบจองคิว (Queue App)
 
-โปรเจกต์สำหรับฝึกสร้างระบบจองคิวแบบ full-stack ตั้งแต่พื้นฐาน HTML/CSS และ TypeScript ไปจนถึง React, FastAPI, Spring Boot และการ deploy โดยเน้นเรียนรู้เหตุผลเบื้องหลังการออกแบบ รวมถึงกรณีที่ระบบอาจทำงานผิดพลาด
+โปรเจกต์ฝึกทำ full-stack โดยใช้ React + TypeScript เป็น frontend และ FastAPI เป็น backend โครงสร้างเริ่มต้นนี้มี Docker Compose และ GitHub Actions สำหรับตรวจสอบโค้ด ยังไม่มีระบบสมาชิกหรือการจัดการคิวจริง
 
-> **สถานะปัจจุบัน:** อยู่ระหว่างเรียนรู้และพัฒนา โค้ดใน `frontend-basic/` เป็นหน้า HTML/CSS สำหรับฝึกพื้นฐาน ยังไม่มีระบบสมัครสมาชิก, login, API หรือการบันทึกการจองจริง
-
-## เป้าหมายของระบบ
-
-- ผู้ใช้สมัครสมาชิกและ login
-- ดูช่วงเวลาที่ว่าง จองคิว และดูหรือยกเลิกคิวของตัวเอง
-- Admin เปิดหรือปิดช่วงเวลา ดูการจองทั้งหมด และเปลี่ยนสถานะการจอง
-- ป้องกันการจองช่วงเวลาเดียวกันซ้ำ ทั้งใน backend และฐานข้อมูล
-- อนุญาตให้จองช่วงเวลาที่ถูกยกเลิกแล้วได้อีกครั้ง
-
-## เทคโนโลยีและโครงสร้าง
+## โครงสร้าง
 
 ```text
 queue-app/
-├── frontend-basic/   # HTML, CSS และ TypeScript สำหรับเรียนพื้นฐาน
-├── frontend-react/   # React + TypeScript (แผนพัฒนาถัดไป)
-├── backend-python/   # FastAPI (แผนพัฒนาถัดไป)
-└── backend-java/     # Spring Boot (แผนพัฒนาถัดไป)
+├── frontend-react/       # React + TypeScript + Vite
+├── backend-python/       # FastAPI
+├── .github/workflows/    # GitHub Actions CI
+├── compose.yaml          # รัน frontend และ backend ด้วย Docker Compose
+└── README.md
 ```
 
-ส่วน frontend แบบพื้นฐานมีหน้า HTML, stylesheet และไฟล์ TypeScript แยกกัน ปัจจุบันยังไม่มี build configuration สำหรับ TypeScript และ `main.ts` ยังไม่ได้เชื่อมกับหน้าเว็บ
+## เริ่มใช้งานด้วย Docker
 
-## เริ่มดูหน้าเว็บ
+ต้องติดตั้ง Docker Desktop และเปิด Docker Engine ก่อน จากโฟลเดอร์หลักของโปรเจกต์ รัน:
 
-1. เปิด `frontend-basic/index.html` ใน browser เพื่อดูโครงหน้าเว็บตัวอย่าง
-2. หน้านี้ยังเป็นตัวอย่างแบบ static ไม่มีการบันทึกหรือจัดการคิวจริง
-3. การเปิด `index.html` ไม่ได้เรียกใช้ `main.ts`; ต้องตั้งค่า TypeScript build ก่อนจึงจะรัน TypeScript ใน browser ได้
+```bash
+docker compose up --build
+```
 
-## แบบจำลองข้อมูลที่วางแผนไว้
+- Frontend: http://localhost:5173
+- Backend API: http://localhost:8000
+- API docs: http://localhost:8000/docs
+- Health check: http://localhost:8000/health
 
-- `users` — ข้อมูลผู้ใช้และ role
-- `slots` — ช่วงเวลาที่เปิดหรือปิดให้จอง
-- `bookings` — รายการจองและสถานะ
+หยุด services ด้วย `Ctrl+C` และใช้ `docker compose down` เมื่อต้องการนำ containers ลง
 
-การป้องกันการจองซ้ำจะต้องคำนึงถึงสถานะการจองและการทำงานพร้อมกัน (concurrency) โดยไม่พึ่งการตรวจสอบฝั่ง frontend เพียงอย่างเดียว
+## ทำงานแยกโดยไม่ใช้ Docker
 
-## Roadmap
+Frontend:
 
-- [x] HTML/CSS พื้นฐาน: โครงหน้าเว็บ, box model, flexbox และการแสดงผลบนมือถือ
-- [ ] ทบทวน semantic HTML, form validation และ accessibility
-- [ ] JavaScript และ TypeScript รวมถึงการจัดการข้อมูลจำลอง
-- [ ] React + TypeScript และการทดสอบ frontend
-- [ ] Python + FastAPI, SQL, authentication และการทดสอบ backend
-- [ ] Java + Spring Boot และทำ API ให้สอดคล้องกับเวอร์ชัน Python
-- [ ] Git workflow, Docker Compose, CI, logging และ deploy
-- [ ] เตรียมสมัครงาน: algorithm, SQL และฝึกสัมภาษณ์
+```bash
+cd frontend-react
+npm install
+npm run dev
+```
 
-## สำหรับผู้ร่วมพัฒนา
+Backend:
 
-โปรเจกต์นี้เป็นโปรเจกต์เพื่อการเรียนรู้ ฟีเจอร์และโครงสร้างข้างต้นเป็นเป้าหมายที่ทยอยพัฒนา ไม่ได้หมายความว่าระบบพร้อมใช้งานจริงแล้ว
+```bash
+cd backend-python
+python -m venv .venv
+```
+
+PowerShell:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+Then install and run:
+
+```bash
+pip install -r requirements.txt
+uvicorn app.main:app --reload
+```
+
+## GitHub
+
+ไฟล์ workflow ที่ `.github/workflows/ci.yml` จะรัน frontend build และ backend tests เมื่อ push หรือเปิด pull request อย่า commit credentials หรือไฟล์ `.env`; เก็บค่าลับไว้ใน environment variables หรือ GitHub Secrets
+
+## เป้าหมายการเรียนรู้
+
+- ทำหน้าและฟอร์ม React ให้เข้าถึงได้และใช้งานบนมือถือ
+- สร้าง REST API ด้วย FastAPI และทดสอบด้วย pytest
+- เพิ่มฐานข้อมูลและออกแบบให้การจองช่วงเวลาเดียวกันซ้ำไม่ได้
+- เรียนรู้ authentication, authorization, Docker และ CI ตามลำดับ
