@@ -25,3 +25,16 @@ main {
   border-radius: 12px;
   text-align: center;
 }
+
+.queue-info {
+  display : flex;
+  justify-content: center;
+  gap: 24px;
+}
+
+.buttons {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 12px;
+}
