@@ -1,4 +1,5 @@
 import { useState } from "react"
+import QueueM from "./components/queue" 
 import "./styles.css"
 
 interface Booking {
@@ -46,7 +47,7 @@ function App() {
 
       <hr />
 
-      
+      <QueueM />
 
     </main>
   )
