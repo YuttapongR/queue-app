@@ -1,3 +1,5 @@
+import QueueItem from "./QueueItem"
+
 export interface QueueInfo {
   id: number
   queue: string
@@ -15,10 +17,7 @@ function QueueM({ queue, onRemove }: Props) {
   return (
     <ul>
       {queue.map((q) => (
-        <li key={q.id}>
-          คิว : {q.queue} | คุณ : {q.name_queue} | {q.person} คน | สถานะ : {q.status ? "เรียกแล้ว" : "รอคิว"}
-          <button onClick={() => onRemove(q.id)}>ลบ</button>
-        </li>
+        <QueueItem key={q.id} item={q} onRemove={onRemove} />
       ))}
     </ul>
   )

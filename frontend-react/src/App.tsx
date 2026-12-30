@@ -2,6 +2,7 @@ import { useState } from "react"
 import QueueM from "./components/queue"
 import type { QueueInfo } from "./components/queue"
 import Button from "./components/button"
+import SumQ from "./components/QueueSummary"
 import "./styles.css"
 
 interface Booking {
@@ -37,15 +38,12 @@ function App() {
   }
 
   const latest = queue.length > 0 ? queue[queue.length - 1].queue : "-"
-
+  const totalPeople = queue.reduce((sum, q) => sum + q.person, 0)
   return (
     <main className="card">
       <h1>ระบบจองคิว</h1>
 
-      <div className="queue-info">
-        <span>คิวที่เหลืออยู่ : {queue.length} คิว </span>
-        <span>ล่าสุด : {latest} </span>
-      </div>
+      <SumQ totalQueue={queue.length} totalpeople={totalPeople} latest={latest}/>
 
       <input
         value={booking.name}
@@ -61,12 +59,12 @@ function App() {
 
       <div className="buttons">
         <span>จำนวนคน : </span>
-        <button onClick={() => setBooking({ ...booking, person: booking.person + 1 })}>+</button>
+        <Button  type="button" label="+" onClick={() => setBooking({...booking,person:booking.person + 1})}/>
         <span>{booking.person}</span>
-        <button onClick={() => setBooking({ ...booking, person: Math.max(1, booking.person - 1) })}>-</button>
+        <Button type="button" label="-" onClick={() => setBooking({...booking,person:booking.person - 1})} disabled={booking.person === 1}/>
       </div>
 
-      <Button label="จองคิว" onClick={addQueue} />
+      <Button type="button" label="จองคิว" onClick={addQueue} />
 
       <hr />
 
