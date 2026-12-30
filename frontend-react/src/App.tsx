@@ -1,20 +1,35 @@
-import { useState } from "react"
+import { useState, useEffect } from "react" // 1) เพิ่ม useEffect
 import QueueM from "./components/queue"
 import type { QueueInfo } from "./components/queue"
-import Button from "./components/button"
 import SumQ from "./components/QueueSummary"
+import BookingForm from "./components/BookingForm"
+import type { Booking } from "./components/BookingForm"
 import "./styles.css"
-
-interface Booking {
-  name: string
-  phone: string
-  person: number
-}
 
 function App() {
   const [booking, setBooking] = useState<Booking>({ name: "", phone: "", person: 1 })
-  const [queue, setQueue] = useState<QueueInfo[]>([])
-  const [lastNumber, setLastNumber] = useState(0) // เลขคิวล่าสุดที่แจกไป
+
+  // 2) โหลด queue จาก localStorage ตั้งแต่เปิดหน้าเว็บ
+  const [queue, setQueue] = useState<QueueInfo[]>(() => {
+    const saved = localStorage.getItem("queue")
+    return saved ? JSON.parse(saved) : []
+  })
+
+  // 3) โหลด lastNumber จาก localStorage
+  const [lastNumber, setLastNumber] = useState<number>(() => {
+    const saved = localStorage.getItem("lastNumber")
+    return saved ? JSON.parse(saved) : 0
+  })
+
+  // 4) เซฟ queue ลง localStorage ทุกครั้งที่ queue เปลี่ยน
+  useEffect(() => {
+    localStorage.setItem("queue", JSON.stringify(queue))
+  }, [queue])
+
+  // 5) เซฟ lastNumber ลง localStorage ทุกครั้งที่ lastNumber เปลี่ยน
+  useEffect(() => {
+    localStorage.setItem("lastNumber", JSON.stringify(lastNumber))
+  }, [lastNumber])
 
   function addQueue() {
     if (booking.name.trim() === "" || booking.phone.trim() === "") return
@@ -28,43 +43,25 @@ function App() {
       status: false,
     }
 
-    setQueue([...queue, newQueue])                  // เพิ่มต่อท้าย
+    setQueue([...queue, newQueue])
     setLastNumber(number)
-    setBooking({ name: "", phone: "", person: 1 }) // ล้างช่องกรอก
+    setBooking({ name: "", phone: "", person: 1 })
   }
 
   function removeQueue(id: number) {
-    setQueue(queue.filter((q) => q.id !== id))     // เก็บทุกอันที่ id ไม่ตรง
+    setQueue(queue.filter((q) => q.id !== id))
   }
 
   const latest = queue.length > 0 ? queue[queue.length - 1].queue : "-"
   const totalPeople = queue.reduce((sum, q) => sum + q.person, 0)
+
   return (
     <main className="card">
       <h1>ระบบจองคิว</h1>
 
-      <SumQ totalQueue={queue.length} totalpeople={totalPeople} latest={latest}/>
+      <SumQ totalQueue={queue.length} totalpeople={totalPeople} latest={latest} />
 
-      <input
-        value={booking.name}
-        placeholder="ชื่อ"
-        onChange={(e) => setBooking({ ...booking, name: e.target.value })}
-      />
-
-      <input
-        value={booking.phone}
-        placeholder="เบอร์โทรศัพท์"
-        onChange={(e) => setBooking({ ...booking, phone: e.target.value })}
-      />
-
-      <div className="buttons">
-        <span>จำนวนคน : </span>
-        <Button  type="button" label="+" onClick={() => setBooking({...booking,person:booking.person + 1})}/>
-        <span>{booking.person}</span>
-        <Button type="button" label="-" onClick={() => setBooking({...booking,person:booking.person - 1})} disabled={booking.person === 1}/>
-      </div>
-
-      <Button type="button" label="จองคิว" onClick={addQueue} />
+      <BookingForm booking={booking} onChange={setBooking} onAdd={addQueue} />
 
       <hr />
 
