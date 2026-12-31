@@ -7,7 +7,7 @@
 ```text
 queue-app/
 ├── frontend-react/       # React + TypeScript + Vite
-├── backend-python/       # FastAPI
+├── backend-python/       # FastAPI และไฟล์ตั้งค่าฐานข้อมูล
 ├── .github/workflows/    # GitHub Actions CI
 ├── compose.yaml          # รัน frontend และ backend ด้วย Docker Compose
 └── README.md
@@ -45,18 +45,27 @@ cd backend-python
 python -m venv .venv
 ```
 
-PowerShell:
+เปิดใช้งาน virtual environment ใน PowerShell:
 
 ```powershell
 .\.venv\Scripts\Activate.ps1
 ```
 
-Then install and run:
+ติดตั้ง packages จาก `requirements.txt` และเริ่ม API:
 
-```bash
-pip install -r requirements.txt
-uvicorn app.main:app --reload
+```powershell
+python -m pip install -r requirements.txt
+python -m uvicorn app.main:app --reload
 ```
+
+ถ้าไม่ต้องการ activate environment ให้เรียก Python ใน `.venv` โดยตรง:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload
+```
+
+`.venv` แยก packages ของ backend ออกจาก Python ส่วนกลางในเครื่อง และไม่ต้องนำโฟลเดอร์นี้ขึ้น Git
 
 ## GitHub
 
