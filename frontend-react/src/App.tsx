@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react" // 1) เพิ่ม useEffect
+import { useState, useEffect } from "react"
 import QueueM from "./components/queue"
 import type { QueueInfo } from "./components/queue"
 import SumQ from "./components/QueueSummary"
@@ -6,50 +6,75 @@ import BookingForm from "./components/BookingForm"
 import type { Booking } from "./components/BookingForm"
 import "./styles.css"
 
+const API_URL = "http://127.0.0.1:8000" // 1) เก็บ URL หลักของ Backend ไว้จุดเดียว
+
 function App() {
   const [booking, setBooking] = useState<Booking>({ name: "", phone: "", person: 1 })
+  const [queue, setQueue] = useState<QueueInfo[]>([])
+  const [loading, setLoading] = useState(true) // 2) เอาไว้บอกสถานะกำลังโหลด
+  const [error, setError] = useState("")       // 3) เอาไว้แสดงข้อความเมื่อเรียก API พลาด
 
-  // 2) โหลด queue จาก localStorage ตั้งแต่เปิดหน้าเว็บ
-  const [queue, setQueue] = useState<QueueInfo[]>(() => {
-    const saved = localStorage.getItem("queue")
-    return saved ? JSON.parse(saved) : []
-  })
-
-  // 3) โหลด lastNumber จาก localStorage
-  const [lastNumber, setLastNumber] = useState<number>(() => {
-    const saved = localStorage.getItem("lastNumber")
-    return saved ? JSON.parse(saved) : 0
-  })
-
-  // 4) เซฟ queue ลง localStorage ทุกครั้งที่ queue เปลี่ยน
+  // 4) โหลดคิวจาก FastAPI แค่ครั้งเดียวตอนเปิดหน้าเว็บ (สังเกต [] ท้าย useEffect)
   useEffect(() => {
-    localStorage.setItem("queue", JSON.stringify(queue))
-  }, [queue])
+    async function loadQueues() {
+      try {
+        setError("")
+        const res = await fetch(`${API_URL}/queues`)
+        if (!res.ok) throw new Error("โหลดข้อมูลคิวไม่สำเร็จ")
 
-  // 5) เซฟ lastNumber ลง localStorage ทุกครั้งที่ lastNumber เปลี่ยน
-  useEffect(() => {
-    localStorage.setItem("lastNumber", JSON.stringify(lastNumber))
-  }, [lastNumber])
-
-  function addQueue() {
-    if (booking.name.trim() === "" || booking.phone.trim() === "") return
-
-    const number = lastNumber + 1
-    const newQueue: QueueInfo = {
-      id: number,
-      queue: "AAA " + String(number).padStart(3, "0"),
-      name_queue: booking.name,
-      person: booking.person,
-      status: false,
+        const data: QueueInfo[] = await res.json()
+        setQueue(data)
+      } catch {
+        setError("เชื่อมต่อ API ไม่ได้ (ลองเช็กว่ารัน uvicorn อยู่ไหม)")
+      } finally {
+        setLoading(false) // ไม่ว่าจะสำเร็จหรือพลาด ให้หยุดสถานะกำลังโหลด
+      }
     }
 
-    setQueue([...queue, newQueue])
-    setLastNumber(number)
-    setBooking({ name: "", phone: "", person: 1 })
+    loadQueues()
+  }, [])
+
+  // 5) เพิ่มคิวใหม่ด้วย POST
+  async function addQueue() {
+    if (booking.name.trim() === "" || booking.phone.trim() === "") return
+
+    try {
+      setError("")
+      const res = await fetch(`${API_URL}/queues`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json", // บอก Backend ว่าข้อมูลที่ส่งไปเป็น JSON
+        },
+        body: JSON.stringify({
+          name_queue: booking.name,           // ชื่อฟิลด์ต้องตรงกับ QueueCreate ใน FastAPI
+          person: booking.person,
+        }),
+      })
+
+      if (!res.ok) throw new Error("จองคิวไม่สำเร็จ")
+
+      const newQueue: QueueInfo = await res.json() // รับคิวที่ Backend สร้าง (มี id + AAA xxx)
+      setQueue((prev) => [...prev, newQueue])
+      setBooking({ name: "", phone: "", person: 1 })
+    } catch {
+      setError("จองคิวไม่สำเร็จ ลองเช็กการเชื่อมต่อ API")
+    }
   }
 
-  function removeQueue(id: number) {
-    setQueue(queue.filter((q) => q.id !== id))
+  // 6) ลบคิวด้วย DELETE
+  async function removeQueue(id: number) {
+    try {
+      setError("")
+      const res = await fetch(`${API_URL}/queues/${id}`, {
+        method: "DELETE",
+      })
+
+      if (!res.ok) throw new Error("ลบคิวไม่สำเร็จ")
+
+      setQueue((prev) => prev.filter((q) => q.id !== id))
+    } catch {
+      setError("ลบคิวไม่สำเร็จ ลองเช็กการเชื่อมต่อ API")
+    }
   }
 
   const latest = queue.length > 0 ? queue[queue.length - 1].queue : "-"
@@ -59,13 +84,16 @@ function App() {
     <main className="card">
       <h1>ระบบจองคิว</h1>
 
+      {/* แสดงข้อความเตือนเฉพาะตอนมี error */}
+      {error && <p>{error}</p>}
+
       <SumQ totalQueue={queue.length} totalpeople={totalPeople} latest={latest} />
 
       <BookingForm booking={booking} onChange={setBooking} onAdd={addQueue} />
 
       <hr />
 
-      <QueueM queue={queue} onRemove={removeQueue} />
+      {loading ? <p>กำลังโหลดคิว...</p> : <QueueM queue={queue} onRemove={removeQueue} />}
     </main>
   )
 }

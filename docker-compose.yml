@@ -1,0 +1,41 @@
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: queue-mysql
+    environment:
+      # รหัสผ่านนี้ใช้สำหรับทดลองในเครื่องตัวเองเท่านั้น อย่าใช้รหัสจริงบน production
+      MYSQL_ROOT_PASSWORD: root1234
+      MYSQL_DATABASE: queue_app
+    ports:
+      # ซ้ายคือพอร์ตเครื่องเรา : ขวาคือพอร์ตใน Container
+      - "3306:3306"
+    volumes:
+      # เก็บข้อมูลฐานข้อมูลไม่ให้หายเมื่อปิด Container
+      - mysql_data:/var/lib/mysql
+      # รัน init.sql อัตโนมัติเฉพาะตอนสร้างฐานข้อมูลครั้งแรก
+      - ./backend-python/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      # เช็กว่า MySQL พร้อมรับการเชื่อมต่อจริง ๆ แล้วก่อนให้ backend เริ่มทำงาน
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  backend:
+    build: ./backend-python
+    container_name: queue-backend
+    ports:
+      - "8000:8000"
+    environment:
+      # ชี้ไปที่ชื่อ service "mysql" ไม่ใช่ 127.0.0.1
+      DB_HOST: mysql
+      DB_PORT: "3306"
+      DB_USER: root
+      DB_PASSWORD: root1234
+      DB_NAME: queue_app
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+volumes:
+  mysql_data:

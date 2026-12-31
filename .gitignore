@@ -1,22 +1,25 @@
-# Node.js
-frontend-react/node_modules/
-frontend-react/dist/
-frontend-react/*.tsbuildinfo
-
-# Python
-__pycache__/
-*.py[cod]
-.venv/
-venv/
-.pytest_cache/
-
-# Environment files and local secrets
+# --- ไฟล์ลับและรหัสผ่าน (สำคัญมาก) ---
 .env
 .env.*
 !.env.example
 
-# Editors and operating systems
-.vscode/
-.idea/
+# --- Python / FastAPI ---
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# --- Frontend (React / Vite) ---
+node_modules/
+dist/
+*.local
+
+# --- ฐานข้อมูลจำลองในเครื่อง (เผื่อใช้ SQLite) ---
+*.db
+*.sqlite
+*.sqlite3
+
+# --- ไฟล์ระบบปฏิบัติการและ Editor ---
 .DS_Store
 Thumbs.db
